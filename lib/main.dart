@@ -1,5 +1,8 @@
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   runApp(const RehberimApp());
@@ -8,6 +11,7 @@ void main() {
 const navy = Color(0xFF17345C);
 const blue = Color(0xFF3478C8);
 const backgroundColor = Color(0xFFF4F7FC);
+const studentsStorageKey = 'rehberim_students_v1';
 
 class RehberimApp extends StatelessWidget {
   const RehberimApp({super.key});
@@ -200,6 +204,20 @@ class Student {
 
   final String name;
   final String grade;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'name': name,
+      'grade': grade,
+    };
+  }
+
+  factory Student.fromJson(Map<String, dynamic> json) {
+    return Student(
+      name: json['name'] as String,
+      grade: json['grade'] as String,
+    );
+  }
 }
 
 class TeacherDashboard extends StatefulWidget {
@@ -210,7 +228,69 @@ class TeacherDashboard extends StatefulWidget {
 }
 
 class _TeacherDashboardState extends State<TeacherDashboard> {
-  final List<Student> students = [];
+  List<Student> students = [];
+  bool isLoading = true;
+  bool isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    loadStudents();
+  }
+
+  Future<void> loadStudents() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedData = prefs.getString(studentsStorageKey);
+
+      if (savedData != null) {
+        final List<dynamic> decoded = jsonDecode(savedData);
+
+        final loadedStudents = decoded.map((item) {
+          return Student.fromJson(
+            Map<String, dynamic>.from(item as Map),
+          );
+        }).toList();
+
+        if (mounted) {
+          setState(() {
+            students = loadedStudents;
+          });
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Öğrenci kayıtları okunamadı.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<bool> saveStudents(List<Student> list) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      final encodedData = jsonEncode(
+        list.map((student) => student.toJson()).toList(),
+      );
+
+      return await prefs.setString(
+        studentsStorageKey,
+        encodedData,
+      );
+    } catch (e) {
+      return false;
+    }
+  }
 
   Future<void> addStudent() async {
     final nameController = TextEditingController();
@@ -234,7 +314,6 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
               const SizedBox(height: 12),
               TextField(
                 controller: gradeController,
-                keyboardType: TextInputType.text,
                 decoration: const InputDecoration(
                   labelText: 'Sınıfı (Örn. 8. sınıf)',
                   prefixIcon: Icon(Icons.school_outlined),
@@ -269,11 +348,38 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
     nameController.dispose();
     gradeController.dispose();
 
-    if (student != null && mounted) {
+    if (student == null || !mounted) return;
+
+    setState(() {
+      isSaving = true;
+    });
+
+    final updatedStudents = [...students, student];
+    final saved = await saveStudents(updatedStudents);
+
+    if (!mounted) return;
+
+    if (saved) {
       setState(() {
-        students.add(student);
+        students = updatedStudents;
       });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Öğrenci başarıyla kaydedildi.'),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Kayıt yapılamadı. Tekrar deneyin.'),
+        ),
+      );
     }
+
+    setState(() {
+      isSaving = false;
+    });
   }
 
   @override
@@ -286,7 +392,7 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: addStudent,
+        onPressed: isLoading || isSaving ? null : addStudent,
         icon: const Icon(Icons.person_add_alt_1),
         label: const Text('Öğrenci ekle'),
       ),
@@ -387,7 +493,14 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
               ],
             ),
             const SizedBox(height: 12),
-            if (students.isEmpty)
+            if (isLoading)
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: CircularProgressIndicator(),
+                ),
+              )
+            else if (students.isEmpty)
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
