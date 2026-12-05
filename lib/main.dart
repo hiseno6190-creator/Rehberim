@@ -549,6 +549,14 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
                     ),
                     subtitle: Text(student.grade),
                     trailing: const Icon(Icons.chevron_right),
+                    onTap: () {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => StudentProfilePage(student: student),
+    ),
+  );
+},
                   ),
                 ),
               ),
@@ -678,3 +686,130 @@ class FeatureTile extends StatelessWidget {
     );
   }
 }
+class StudentProfilePage extends StatelessWidget {
+  final Student student;
+
+  const StudentProfilePage({
+    super.key,
+    required this.student,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: backgroundColor,
+      appBar: AppBar(
+        title: const Text('Öğrenci Profili'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: navy,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Column(
+              children: [
+                const CircleAvatar(
+                  radius: 34,
+                  backgroundColor: Colors.white,
+                  child: Icon(
+                    Icons.person,
+                    size: 38,
+                    color: blue,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  student.name,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  student.grade,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 15,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          _ProfileSectionCard(
+            icon: Icons.menu_book,
+            title: 'Ders ve konu takibi',
+            description: 'Derslerdeki konu ilerlemesini takip et.',
+          ),
+          _ProfileSectionCard(
+            icon: Icons.calendar_month,
+            title: 'Çalışma planı',
+            description: 'Öğrenciye özel çalışma programı oluştur.',
+          ),
+          _ProfileSectionCard(
+            icon: Icons.edit_note,
+            title: 'Günlük çalışma',
+            description: 'Günlük çalışma süresini ve soru sayılarını izle.',
+          ),
+          _ProfileSectionCard(
+            icon: Icons.assignment,
+            title: 'Deneme sınavları',
+            description: 'Deneme sonuçlarını ve net gelişimini kaydet.',
+          ),
+          _ProfileSectionCard(
+            icon: Icons.trending_up,
+            title: 'Gelişim durumu',
+            description: 'Öğrencinin ilerlemesini ve başarı durumunu gör.',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProfileSectionCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+
+  const _ProfileSectionCard({
+    required this.icon,
+    required this.title,
+    required this.description,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: Colors.white,
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ListTile(
+        contentPadding: const EdgeInsets.all(14),
+        leading: CircleAvatar(
+          backgroundColor: const Color(0xFFE6EFFB),
+          child: Icon(icon, color: blue),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 5),
+          child: Text(description),
+        ),
+        trailing: const Icon(Icons.chevron_right),
+      ),
+    );
+  }
+}
+
