@@ -1,35 +1,30 @@
+
 import 'package:flutter/material.dart';
 
 void main() {
   runApp(const RehberimApp());
 }
 
+const navy = Color(0xFF17345C);
+const blue = Color(0xFF3478C8);
+const backgroundColor = Color(0xFFF4F7FC);
+
 class RehberimApp extends StatelessWidget {
   const RehberimApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    const navy = Color(0xFF17345C);
-    const blue = Color(0xFF3478C8);
-
     return MaterialApp(
       title: 'Rehberim',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: blue),
-        scaffoldBackgroundColor: const Color(0xFFF4F7FC),
+        scaffoldBackgroundColor: backgroundColor,
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFFF4F7FC),
+          backgroundColor: backgroundColor,
           foregroundColor: navy,
           elevation: 0,
-        ),
-        cardTheme: CardThemeData(
-          color: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
         ),
       ),
       home: const WelcomePage(),
@@ -42,42 +37,26 @@ class WelcomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const navy = Color(0xFF17345C);
-    const blue = Color(0xFF3478C8);
-
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(22, 28, 22, 28),
+          padding: const EdgeInsets.all(22),
           children: [
             Container(
-              padding: const EdgeInsets.all(22),
+              padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [navy, Color(0xFF2D65A5)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(28),
               ),
-              child: Column(
+              child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 58,
-                    height: 58,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: const Icon(
-                      Icons.school_rounded,
-                      color: Colors.white,
-                      size: 34,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  const Text(
+                  Icon(Icons.school_rounded,
+                      color: Colors.white, size: 48),
+                  SizedBox(height: 22),
+                  Text(
                     'Rehberim',
                     style: TextStyle(
                       color: Colors.white,
@@ -85,22 +64,18 @@ class WelcomePage extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                   Text(
                     'Eğitim yolculuğunda birlikte ilerleyelim.',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.88),
-                      fontSize: 15,
-                    ),
+                    style: TextStyle(color: Colors.white, fontSize: 15),
                   ),
-                  const SizedBox(height: 22),
-                  const Text(
-                    'PLANLA  •  ÇALIŞ  •  TAKİP ET  •  GELİŞ',
+                  SizedBox(height: 22),
+                  Text(
+                    'PLANLA • ÇALIŞ • TAKİP ET • GELİŞ',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 11,
-                      letterSpacing: 1.1,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ],
@@ -117,39 +92,43 @@ class WelcomePage extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Devam etmek için uygulamadaki rolünü seç.',
-              style: TextStyle(
-                color: Color(0xFF68778D),
-                fontSize: 14,
-              ),
+              'Devam etmek için rolünü seç.',
+              style: TextStyle(color: Colors.blueGrey),
             ),
-            const SizedBox(height: 18),
-            const RoleCard(
+            const SizedBox(height: 20),
+            RoleCard(
               title: 'Öğretmen / Eğitim Koçu',
-              subtitle: 'Öğrencilerini, derslerini ve gelişimlerini yönet.',
-              icon: Icons.person_rounded,
+              subtitle: 'Öğrencilerini ve gelişimlerini yönet.',
+              icon: Icons.person,
               color: blue,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const TeacherDashboard(),
+                  ),
+                );
+              },
             ),
-            const RoleCard(
+            RoleCard(
               title: 'Öğrenci',
-              subtitle: 'Programını, ödevlerini ve hedeflerini takip et.',
-              icon: Icons.backpack_rounded,
-              color: Color(0xFF249B83),
+              subtitle: 'Programını ve hedeflerini takip et.',
+              icon: Icons.backpack,
+              color: const Color(0xFF249B83),
+              onTap: () => showComingSoon(context),
             ),
-            const RoleCard(
+            RoleCard(
               title: 'Veli',
-              subtitle: 'Çocuğunun eğitim sürecini ve ilerlemesini izle.',
-              icon: Icons.family_restroom_rounded,
-              color: Color(0xFF9A70C8),
+              subtitle: 'Çocuğunun eğitim sürecini izle.',
+              icon: Icons.family_restroom,
+              color: const Color(0xFF9A70C8),
+              onTap: () => showComingSoon(context),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
             const Center(
               child: Text(
                 'İlk sürüm • Geliştirme aşamasında',
-                style: TextStyle(
-                  color: Color(0xFF98A3B3),
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: Colors.blueGrey, fontSize: 12),
               ),
             ),
           ],
@@ -159,12 +138,21 @@ class WelcomePage extends StatelessWidget {
   }
 }
 
+void showComingSoon(BuildContext context) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text('Bu bölüm sonraki aşamada açılacak.'),
+    ),
+  );
+}
+
 class RoleCard extends StatelessWidget {
   const RoleCard({
     required this.title,
     required this.subtitle,
     required this.icon,
     required this.color,
+    required this.onTap,
     super.key,
   });
 
@@ -172,67 +160,407 @@ class RoleCard extends StatelessWidget {
   final String subtitle;
   final IconData icon;
   final Color color;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: Colors.white,
       margin: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Bu bölüm sonraki geliştirme aşamasında açılacak.',
-              ),
-            ),
-          );
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(17),
-          child: Row(
+      child: ListTile(
+        contentPadding: const EdgeInsets.all(14),
+        leading: CircleAvatar(
+          radius: 26,
+          backgroundColor: color.withValues(alpha: 0.12),
+          child: Icon(icon, color: color),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            color: navy,
+          ),
+        ),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 5),
+          child: Text(subtitle),
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
+class Student {
+  Student({
+    required this.name,
+    required this.grade,
+  });
+
+  final String name;
+  final String grade;
+}
+
+class TeacherDashboard extends StatefulWidget {
+  const TeacherDashboard({super.key});
+
+  @override
+  State<TeacherDashboard> createState() => _TeacherDashboardState();
+}
+
+class _TeacherDashboardState extends State<TeacherDashboard> {
+  final List<Student> students = [];
+
+  Future<void> addStudent() async {
+    final nameController = TextEditingController();
+    final gradeController = TextEditingController();
+
+    final student = await showDialog<Student>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Yeni öğrenci ekle'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(icon, color: color, size: 28),
-              ),
-              const SizedBox(width: 15),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        color: Color(0xFF243B5A),
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(
-                        color: Color(0xFF758297),
-                        fontSize: 12,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
+              TextField(
+                controller: nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Öğrenci adı soyadı',
+                  prefixIcon: Icon(Icons.person_outline),
                 ),
               ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: Color(0xFF9AA7B8),
+              const SizedBox(height: 12),
+              TextField(
+                controller: gradeController,
+                keyboardType: TextInputType.text,
+                decoration: const InputDecoration(
+                  labelText: 'Sınıfı (Örn. 8. sınıf)',
+                  prefixIcon: Icon(Icons.school_outlined),
+                ),
               ),
             ],
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Vazgeç'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final name = nameController.text.trim();
+                final grade = gradeController.text.trim();
+
+                if (name.isEmpty || grade.isEmpty) return;
+
+                Navigator.pop(
+                  dialogContext,
+                  Student(name: name, grade: grade),
+                );
+              },
+              child: const Text('Öğrenciyi ekle'),
+            ),
+          ],
+        );
+      },
+    );
+
+    nameController.dispose();
+    gradeController.dispose();
+
+    if (student != null && mounted) {
+      setState(() {
+        students.add(student);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Öğretmen Paneli',
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: addStudent,
+        icon: const Icon(Icons.person_add_alt_1),
+        label: const Text('Öğrenci ekle'),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(18, 10, 18, 100),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [navy, Color(0xFF3478C8)],
+                ),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.waving_hand,
+                      color: Colors.white, size: 30),
+                  SizedBox(height: 14),
+                  Text(
+                    'Hoş geldiniz, Öğretmenim',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 21,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 7),
+                  Text(
+                    'Eğitim çalışmalarınızın genel görünümü.',
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 22),
+            const Text(
+              'Genel durum',
+              style: TextStyle(
+                color: navy,
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 14),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 1.45,
+              children: [
+                SummaryCard(
+                  title: 'Öğrencilerim',
+                  value: '${students.length}',
+                  icon: Icons.people_alt_outlined,
+                  color: blue,
+                ),
+                const SummaryCard(
+                  title: 'Aktif planlar',
+                  value: '0',
+                  icon: Icons.calendar_month,
+                  color: Color(0xFF249B83),
+                ),
+                const SummaryCard(
+                  title: 'Bekleyen görevler',
+                  value: '0',
+                  icon: Icons.assignment_outlined,
+                  color: Color(0xFFB18419),
+                ),
+                const SummaryCard(
+                  title: 'Genel ilerleme',
+                  value: '—',
+                  icon: Icons.trending_up,
+                  color: Color(0xFF9062C0),
+                ),
+              ],
+            ),
+            const SizedBox(height: 26),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Öğrencilerim',
+                  style: TextStyle(
+                    color: navy,
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  '${students.length} öğrenci',
+                  style: const TextStyle(color: Colors.blueGrey),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (students.isEmpty)
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Column(
+                  children: [
+                    Icon(
+                      Icons.people_outline,
+                      size: 48,
+                      color: Color(0xFF8DA3BD),
+                    ),
+                    SizedBox(height: 12),
+                    Text(
+                      'Henüz öğrenci eklenmedi.',
+                      style: TextStyle(
+                        color: navy,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 6),
+                    Text(
+                      'Öğrenci ekle butonunu kullanarak '
+                      'ilk öğrencinizi kaydedebilirsiniz.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.blueGrey),
+                    ),
+                  ],
+                ),
+              )
+            else
+              ...students.map(
+                (student) => Card(
+                  color: Colors.white,
+                  child: ListTile(
+                    leading: const CircleAvatar(
+                      backgroundColor: Color(0xFFE6EFFB),
+                      child: Icon(Icons.person, color: blue),
+                    ),
+                    title: Text(
+                      student.name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    subtitle: Text(student.grade),
+                    trailing: const Icon(Icons.chevron_right),
+                  ),
+                ),
+              ),
+            const SizedBox(height: 22),
+            const Text(
+              'Eğitim yönetimi',
+              style: TextStyle(
+                color: navy,
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 12),
+            const FeatureTile(
+              icon: Icons.menu_book,
+              title: 'Ders ve konu takibi',
+              subtitle: 'Dersleri ve konu ilerlemelerini yönet',
+            ),
+            const FeatureTile(
+              icon: Icons.event_note,
+              title: 'Çalışma planları',
+              subtitle: 'Öğrenciler için çalışma programı hazırla',
+            ),
+            const FeatureTile(
+              icon: Icons.assignment_turned_in,
+              title: 'Ödev ve görevler',
+              subtitle: 'Verilen görevleri ve tamamlanma durumlarını izle',
+            ),
+            const FeatureTile(
+              icon: Icons.bar_chart,
+              title: 'Gelişim raporları',
+              subtitle: 'Akademik ilerlemeyi incele',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class SummaryCard extends StatelessWidget {
+  const SummaryCard({
+    required this.title,
+    required this.value,
+    required this.icon,
+    required this.color,
+    super.key,
+  });
+
+  final String title;
+  final String value;
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(19),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Icon(icon, color: color, size: 25),
+          Text(
+            value,
+            style: TextStyle(
+              color: color,
+              fontSize: 25,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          Text(
+            title,
+            style: const TextStyle(
+              color: navy,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class FeatureTile extends StatelessWidget {
+  const FeatureTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    super.key,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: Colors.white,
+      margin: const EdgeInsets.only(bottom: 10),
+      child: ListTile(
+        leading: const CircleAvatar(
+          backgroundColor: Color(0xFFEAF1FA),
+          child: Icon(Icons.arrow_forward, color: blue),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(
+            color: navy,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        subtitle: Text(subtitle),
+        trailing: Icon(icon, color: blue),
+        onTap: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('$title sonraki aşamada açılacak.')),
+          );
+        },
       ),
     );
   }
