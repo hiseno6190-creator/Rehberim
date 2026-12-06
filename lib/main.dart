@@ -196,17 +196,21 @@ class RoleCard extends StatelessWidget {
   }
 }
 
+
 class Student {
   Student({
     required this.name,
     required this.grade,
-  });
+    String? id,
+  }) : id = id ?? DateTime.now().microsecondsSinceEpoch.toString();
 
+  final String id;
   final String name;
   final String grade;
 
   Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'name': name,
       'grade': grade,
     };
@@ -214,6 +218,8 @@ class Student {
 
   factory Student.fromJson(Map<String, dynamic> json) {
     return Student(
+      id: json['id'] as String? ??
+          'legacy_${json['name']}_${json['grade']}',
       name: json['name'] as String,
       grade: json['grade'] as String,
     );
@@ -745,10 +751,18 @@ class StudentProfilePage extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           _ProfileSectionCard(
-            icon: Icons.menu_book,
-            title: 'Ders ve konu takibi',
-            description: 'Derslerdeki konu ilerlemesini takip et.',
-          ),
+  icon: Icons.menu_book,
+  title: 'Ders ve konu takibi',
+  description: 'Derslerdeki konu ilerlemesini takip et.',
+  onTap: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SubjectTrackingPage(student: student),
+      ),
+    );
+  },
+),
           _ProfileSectionCard(
             icon: Icons.calendar_month,
             title: 'Çalışma planı',
@@ -779,11 +793,13 @@ class _ProfileSectionCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final String description;
+  final VoidCallback? onTap;
 
   const _ProfileSectionCard({
     required this.icon,
     required this.title,
     required this.description,
+    this.onTap,
   });
 
   @override
@@ -808,8 +824,394 @@ class _ProfileSectionCard extends StatelessWidget {
           child: Text(description),
         ),
         trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
       ),
     );
   }
 }
 
+
+class Subject {
+  Subject({
+    required this.id,
+    required this.name,
+    List<StudyTopic>? topics,
+  }) : topics = topics ?? [];
+
+  final String id;
+  final String name;
+  final List<StudyTopic> topics;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'topics': topics.map((topic) => topic.toJson()).toList(),
+    };
+  }
+
+  factory Subject.fromJson(Map<String, dynamic> json) {
+    return Subject(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      topics: (json['topics'] as List<dynamic>? ?? [])
+          .map((item) => StudyTopic.fromJson(
+                Map<String, dynamic>.from(item as Map),
+              ))
+          .toList(),
+    );
+  }
+}
+
+class StudyTopic {
+  StudyTopic({
+    required this.id,
+    required this.name,
+    this.isCompleted = false,
+  });
+
+  final String id;
+  final String name;
+  bool isCompleted;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'isCompleted': isCompleted,
+    };
+  }
+
+  factory StudyTopic.fromJson(Map<String, dynamic> json) {
+    return StudyTopic(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      isCompleted: json['isCompleted'] as bool? ?? false,
+    );
+  }
+}
+
+class SubjectTrackingPage extends StatefulWidget {
+  final Student student;
+
+  const SubjectTrackingPage({
+    super.key,
+    required this.student,
+  });
+
+  @override
+  State<SubjectTrackingPage> createState() =>
+      _SubjectTrackingPageState();
+}
+
+class _SubjectTrackingPageState extends State<SubjectTrackingPage> {
+  List<Subject> subjects = [];
+  bool isLoading = true;
+
+  String get storageKey =>
+      '${subjectsStorageKey}_${widget.student.id}';
+
+  @override
+  void initState() {
+    super.initState();
+    loadSubjects();
+  }
+
+  Future<void> loadSubjects() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedData = prefs.getString(storageKey);
+
+    if (savedData != null) {
+      final List<dynamic> decoded = jsonDecode(savedData);
+      subjects = decoded
+          .map((item) => Subject.fromJson(
+                Map<String, dynamic>.from(item),
+              ))
+          .toList();
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = false;
+    });
+  }
+
+  Future<void> saveSubjects() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final data = jsonEncode(
+      subjects.map((subject) => subject.toJson()).toList(),
+    );
+
+    await prefs.setString(storageKey, data);
+  }
+
+  Future<void> addSubject() async {
+    final controller = TextEditingController();
+
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Yeni ders ekle'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Ders adı',
+            hintText: 'Örn. Matematik',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('İptal'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(
+                dialogContext,
+                controller.text.trim(),
+              );
+            },
+            child: const Text('Ekle'),
+          ),
+        ],
+      ),
+    );
+
+    if (name == null || name.trim().isEmpty) return;
+
+    setState(() {
+      subjects.add(
+        Subject(
+          id: DateTime.now().microsecondsSinceEpoch.toString(),
+          name: name.trim(),
+        ),
+      );
+    });
+
+    await saveSubjects();
+  }
+
+  Future<void> addTopic(Subject subject) async {
+    final controller = TextEditingController();
+
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('${subject.name} - Konu ekle'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Konu adı',
+            hintText: 'Örn. Doğal sayılar',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('İptal'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(
+                dialogContext,
+                controller.text.trim(),
+              );
+            },
+            child: const Text('Ekle'),
+          ),
+        ],
+      ),
+    );
+
+    if (name == null || name.trim().isEmpty) return;
+
+    setState(() {
+      subject.topics.add(
+        StudyTopic(
+          id: DateTime.now().microsecondsSinceEpoch.toString(),
+          name: name.trim(),
+        ),
+      );
+    });
+
+    await saveSubjects();
+  }
+
+  Future<void> toggleTopic(
+    Subject subject,
+    StudyTopic topic,
+    bool? value,
+  ) async {
+    setState(() {
+      topic.isCompleted = value ?? false;
+    });
+
+    await saveSubjects();
+  }
+
+  double progressOf(Subject subject) {
+    if (subject.topics.isEmpty) return 0;
+
+    final completed =
+        subject.topics.where((topic) => topic.isCompleted).length;
+
+    return completed / subject.topics.length;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: backgroundColor,
+      appBar: AppBar(
+        title: const Text('Ders ve Konu Takibi'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: addSubject,
+        backgroundColor: blue,
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.add),
+        label: const Text('Ders ekle'),
+      ),
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: navy,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.student.name,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        '${widget.student.grade} • Ders ilerlemesi',
+                        style: const TextStyle(
+                          color: Colors.white70,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                if (subjects.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(30),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.menu_book_outlined,
+                          size: 55,
+                          color: Colors.blueGrey,
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          'Henüz ders eklenmedi.',
+                          style: TextStyle(
+                            color: navy,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 6),
+                        Text(
+                          'Başlamak için Ders ekle butonuna dokunun.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.blueGrey),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  ...subjects.map((subject) {
+                    final progress = progressOf(subject);
+                    final completed = subject.topics
+                        .where((topic) => topic.isCompleted)
+                        .length;
+
+                    return Card(
+                      color: Colors.white,
+                      margin: const EdgeInsets.only(bottom: 14),
+                      child: ExpansionTile(
+                        leading: const CircleAvatar(
+                          backgroundColor: Color(0xFFE6EFFB),
+                          child: Icon(
+                            Icons.menu_book,
+                            color: blue,
+                          ),
+                        ),
+                        title: Text(
+                          subject.name,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: navy,
+                          ),
+                        ),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 7),
+                            LinearProgressIndicator(
+                              value: progress,
+                              backgroundColor: Colors.blueGrey.shade100,
+                              color: const Color(0xFF249B83),
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              '$completed / ${subject.topics.length} konu tamamlandı'
+                              '  •  %${(progress * 100).round()}',
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ],
+                        ),
+                        children: [
+                          if (subject.topics.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.all(12),
+                              child: Text(
+                                'Bu derse henüz konu eklenmedi.',
+                              ),
+                            ),
+                          ...subject.topics.map(
+                            (topic) => CheckboxListTile(
+                              value: topic.isCompleted,
+                              activeColor: const Color(0xFF249B83),
+                              title: Text(topic.name),
+                              onChanged: (value) {
+                                toggleTopic(subject, topic, value);
+                              },
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: OutlinedButton.icon(
+                              onPressed: () => addTopic(subject),
+                              icon: const Icon(Icons.add),
+                              label: const Text('Konu ekle'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+              ],
+            ),
+    );
+  }
+}
