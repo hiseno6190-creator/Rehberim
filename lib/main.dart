@@ -12,6 +12,8 @@ const navy = Color(0xFF17345C);
 const blue = Color(0xFF3478C8);
 const backgroundColor = Color(0xFFF4F7FC);
 const studentsStorageKey = 'rehberim_students_v1';
+const subjectsStorageKey = 'rehberim_subjects_v1';
+
 
 class RehberimApp extends StatelessWidget {
   const RehberimApp({super.key});
