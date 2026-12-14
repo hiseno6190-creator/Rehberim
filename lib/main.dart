@@ -1097,16 +1097,25 @@ Future<bool> saveSubjects() async {
     }
 
   Future<void> toggleTopic(
-    Subject subject,
-    StudyTopic topic,
-    bool? value,
-  ) async {
-    setState(() {
-      topic.isCompleted = value ?? false;
-    });
+  Subject subject,
+  StudyTopic topic,
+  bool? value,
+) async {
+  final oldValue = topic.isCompleted;
+  final newValue = value ?? false;
 
-    await saveSubjects();
+  setState(() {
+    topic.isCompleted = newValue;
+  });
+
+  final success = await saveSubjects();
+
+  if (!success && mounted) {
+    setState(() {
+      topic.isCompleted = oldValue;
+    });
   }
+}
 
   double progressOf(Subject subject) {
     if (subject.topics.isEmpty) return 0;
