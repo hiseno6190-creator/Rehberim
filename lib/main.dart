@@ -905,6 +905,7 @@ class SubjectTrackingPage extends StatefulWidget {
   State<SubjectTrackingPage> createState() =>
       _SubjectTrackingPageState();
 }
+String? loadError;
 
 class _SubjectTrackingPageState extends State<SubjectTrackingPage> {
   List<Subject> subjects = [];
@@ -918,14 +919,17 @@ class _SubjectTrackingPageState extends State<SubjectTrackingPage> {
     super.initState();
     loadSubjects();
   }
-
-  Future<void> loadSubjects() async {
+Future<void> loadSubjects() async {
+  try {
     final prefs = await SharedPreferences.getInstance();
     final savedData = prefs.getString(storageKey);
 
+    List<Subject> loadedSubjects = [];
+
     if (savedData != null) {
       final List<dynamic> decoded = jsonDecode(savedData);
-      subjects = decoded
+
+      loadedSubjects = decoded
           .map((item) => Subject.fromJson(
                 Map<String, dynamic>.from(item),
               ))
@@ -935,9 +939,19 @@ class _SubjectTrackingPageState extends State<SubjectTrackingPage> {
     if (!mounted) return;
 
     setState(() {
+      subjects = loadedSubjects;
+      loadError = null;
+      isLoading = false;
+    });
+  } catch (e) {
+    if (!mounted) return;
+
+    setState(() {
+      loadError = 'Ders kayıtları okunamadı. Verileriniz korunuyor.';
       isLoading = false;
     });
   }
+}
 
   Future<void> saveSubjects() async {
     final prefs = await SharedPreferences.getInstance();
