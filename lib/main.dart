@@ -953,16 +953,40 @@ Future<void> loadSubjects() async {
     });
   }
 }
-
-  Future<void> saveSubjects() async {
+  
+Future<bool> saveSubjects() async {
+  try {
     final prefs = await SharedPreferences.getInstance();
 
     final data = jsonEncode(
       subjects.map((subject) => subject.toJson()).toList(),
     );
 
-    await prefs.setString(storageKey, data);
+    final success = await prefs.setString(storageKey, data);
+
+    if (!success && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Kayıt yapılamadı. Lütfen tekrar deneyin.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+
+    return success;
+  } catch (e) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Kayıt sırasında bir hata oluştu.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+
+    return false;
   }
+}
 
   Future<void> addSubject() async {
     final controller = TextEditingController();
