@@ -1105,7 +1105,7 @@ Future<void> loadSubjects() async {
                 children: [
                   const Icon(
                     Icons.warning_amber_rounded,
-                    size:  fifty,
+                    size:  50,
                     color: Colors.orange,
                   ),
                   const SizedBox(height: 12),
