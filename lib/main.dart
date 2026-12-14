@@ -1095,8 +1095,39 @@ Future<void> loadSubjects() async {
         label: const Text('Ders ekle'),
       ),
       body: isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
+    ? const Center(child: CircularProgressIndicator())
+    : loadError != null
+        ? Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.warning_amber_rounded,
+                    size:  fifty,
+                    color: Colors.orange,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    loadError!,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () {
+                      setState(() {
+                        isLoading = true;
+                      });
+                      loadSubjects();
+                    },
+                    child: const Text('Tekrar dene'),
+                  ),
+                ],
+              ),
+            ),
+          )
+        : ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
               children: [
                 Container(
