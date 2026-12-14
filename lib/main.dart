@@ -905,11 +905,12 @@ class SubjectTrackingPage extends StatefulWidget {
   State<SubjectTrackingPage> createState() =>
       _SubjectTrackingPageState();
 }
-String? loadError;
+
 
 class _SubjectTrackingPageState extends State<SubjectTrackingPage> {
   List<Subject> subjects = [];
   bool isLoading = true;
+  String? loadError;
 
   String get storageKey =>
       '${subjectsStorageKey}_${widget.student.id}';
