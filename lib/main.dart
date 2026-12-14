@@ -1077,17 +1077,24 @@ Future<bool> saveSubjects() async {
 
     if (name == null || name.trim().isEmpty) return;
 
+        final newTopic = StudyTopic(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      name: name.trim(),
+    );
+
     setState(() {
-      subject.topics.add(
-        StudyTopic(
-          id: DateTime.now().microsecondsSinceEpoch.toString(),
-          name: name.trim(),
-        ),
-      );
+      subject.topics.add(newTopic);
     });
 
-    await saveSubjects();
-  }
+    final success = await saveSubjects();
+
+    if (!success && mounted) {
+      setState(() {
+        subject.topics.removeWhere(
+          (item) => item.id == newTopic.id,
+        );
+      });
+    }
 
   Future<void> toggleTopic(
     Subject subject,
