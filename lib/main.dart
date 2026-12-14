@@ -1041,6 +1041,7 @@ Future<bool> saveSubjects() async {
         );
       });
     }
+  }
 
   Future<void> addTopic(Subject subject) async {
     final controller = TextEditingController();
