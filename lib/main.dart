@@ -1095,7 +1095,7 @@ Future<bool> saveSubjects() async {
         );
       });
     }
-
+  }
   Future<void> toggleTopic(
   Subject subject,
   StudyTopic topic,
