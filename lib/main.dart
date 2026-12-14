@@ -1023,17 +1023,24 @@ Future<bool> saveSubjects() async {
 
     if (name == null || name.trim().isEmpty) return;
 
+        final newSubject = Subject(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      name: name.trim(),
+    );
+
     setState(() {
-      subjects.add(
-        Subject(
-          id: DateTime.now().microsecondsSinceEpoch.toString(),
-          name: name.trim(),
-        ),
-      );
+      subjects.add(newSubject);
     });
 
-    await saveSubjects();
-  }
+    final success = await saveSubjects();
+
+    if (!success && mounted) {
+      setState(() {
+        subjects.removeWhere(
+          (item) => item.id == newSubject.id,
+        );
+      });
+    }
 
   Future<void> addTopic(Subject subject) async {
     final controller = TextEditingController();
