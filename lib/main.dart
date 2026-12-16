@@ -841,7 +841,7 @@ class Subject {
   }) : topics = topics ?? [];
 
   final String id;
-  final String name;
+  String name;
   final List<StudyTopic> topics;
 
   Map<String, dynamic> toJson() {
