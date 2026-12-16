@@ -1043,6 +1043,99 @@ Future<bool> saveSubjects() async {
     }
   }
 
+  
+  Future<void> editSubject(Subject subject) async {
+    final controller = TextEditingController(text: subject.name);
+
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Ders adını düzenle'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Ders adı',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('İptal'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(dialogContext, controller.text.trim());
+            },
+            child: const Text('Kaydet'),
+          ),
+        ],
+      ),
+    );
+
+    if (name == null || name.trim().isEmpty) return;
+
+    final oldName = subject.name;
+
+    setState(() {
+      subject.name = name.trim();
+    });
+
+    final success = await saveSubjects();
+
+    if (!success && mounted) {
+      setState(() {
+        subject.name = oldName;
+      });
+    }
+  }
+
+  Future<void> deleteSubject(Subject subject) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Dersi sil'),
+        content: Text(
+          '${subject.name} dersi ve içindeki tüm konular silinecek. '
+          'Bu işlem geri alınamaz. Devam etmek istiyor musunuz?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Vazgeç'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Dersi sil'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    final index = subjects.indexOf(subject);
+
+    if (index == -1) return;
+
+    setState(() {
+      subjects.removeAt(index);
+    });
+
+    final success = await saveSubjects();
+
+    if (!success && mounted) {
+      setState(() {
+        subjects.insert(index, subject);
+      });
+    }
+  }
+  
+
   Future<void> addTopic(Subject subject) async {
     final controller = TextEditingController();
 
@@ -1253,12 +1346,46 @@ Future<bool> saveSubjects() async {
                           ),
                         ),
                         title: Text(
-                          subject.name,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: navy,
-                          ),
-                        ),
+  subject.name,
+  style: const TextStyle(
+    fontWeight: FontWeight.bold,
+    color: navy,
+  ),
+),
+trailing: PopupMenuButton<String>(
+  onSelected: (value) {
+    if (value == 'edit') {
+      editSubject(subject);
+    } else if (value == 'delete') {
+      deleteSubject(subject);
+    }
+  },
+  itemBuilder: (context) => [
+    const PopupMenuItem(
+      value: 'edit',
+      child: Row(
+        children: [
+          Icon(Icons.edit, size: 20),
+          SizedBox(width: 10),
+          Text('Dersi düzenle'),
+        ],
+      ),
+    ),
+    const PopupMenuItem(
+      value: 'delete',
+      child: Row(
+        children: [
+          Icon(Icons.delete_outline, color: Colors.red, size: 20),
+          SizedBox(width: 10),
+          Text(
+            'Dersi sil',
+            style: TextStyle(color: Colors.red),
+          ),
+        ],
+      ),
+    ),
+  ],
+),
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
